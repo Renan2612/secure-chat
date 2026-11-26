@@ -60,21 +60,7 @@ cleanup() {
   # Apaga do banco FINAL tudo o que a matriz criou (usuários atk-/snf-).
   # ON_ERROR_STOP=1 + aviso: uma limpeza que falha não pode passar calada
   # (deixaria usuários/salas de teste no banco).
-  if ! psql_final >/dev/null 2>"$TMP/cleanup.err" <<'SQL'
-WITH u AS (SELECT id FROM users WHERE email LIKE 'atk-%@example.invalid' OR email LIKE 'snf-%@example.invalid'),
-     r AS (SELECT id AS room FROM rooms WHERE created_by IN (SELECT id FROM u) OR owner_id IN (SELECT id FROM u)
-           UNION SELECT room FROM rooms_users WHERE user_id IN (SELECT id FROM u))
-DELETE FROM rooms WHERE id IN (SELECT room FROM r);
-DELETE FROM room_key_wraps WHERE recipient_id IN (SELECT id FROM users WHERE email LIKE 'atk-%@example.invalid' OR email LIKE 'snf-%@example.invalid') OR sender_id IN (SELECT id FROM users WHERE email LIKE 'atk-%@example.invalid' OR email LIKE 'snf-%@example.invalid');
-DELETE FROM room_key_versions WHERE created_by IN (SELECT id FROM users WHERE email LIKE 'atk-%@example.invalid' OR email LIKE 'snf-%@example.invalid');
-DELETE FROM messages WHERE user_id IN (SELECT id FROM users WHERE email LIKE 'atk-%@example.invalid' OR email LIKE 'snf-%@example.invalid');
-DELETE FROM rooms_users WHERE user_id IN (SELECT id FROM users WHERE email LIKE 'atk-%@example.invalid' OR email LIKE 'snf-%@example.invalid');
-DELETE FROM room_bans WHERE user_id IN (SELECT id FROM users WHERE email LIKE 'atk-%@example.invalid' OR email LIKE 'snf-%@example.invalid');
-DELETE FROM user_keys WHERE user_id IN (SELECT id FROM users WHERE email LIKE 'atk-%@example.invalid' OR email LIKE 'snf-%@example.invalid');
-DELETE FROM user_sessions WHERE (sess->>'userId')::int IN (SELECT id FROM users WHERE email LIKE 'atk-%@example.invalid' OR email LIKE 'snf-%@example.invalid');
-DELETE FROM users WHERE email LIKE 'atk-%@example.invalid' OR email LIKE 'snf-%@example.invalid';
-SQL
-  then :; else
+  if psql_final >/dev/null 2>"$TMP/cleanup.err" <scripts/compare/cleanup-final.sql; then :; else
     echo "AVISO: a limpeza do banco final falhou; podem ter ficado usuários atk-/snf- (remova à mão):" >&2
     sed 's/^/  | /' "$TMP/cleanup.err" >&2
   fi
@@ -162,7 +148,9 @@ else
   emit 11t "TLS e versões" original vulneravel vulneravel "a porta do original fala HTTP em claro (sem TLS)" "s_client não negociou TLS em 127.0.0.1:18000"
 fi
 tls_ok() { echo | timeout 6 openssl s_client -connect "$FINAL_HOST:443" -servername "$FINAL_HOST" -CAfile "$CA" "$1" 2>/dev/null | grep -q "Verify return code: 0"; }
-tls_refused() { ! echo | timeout 6 openssl s_client -connect "$FINAL_HOST:443" -servername "$FINAL_HOST" -CAfile "$CA" "$1" 2>/dev/null | grep -q "BEGIN CERTIFICATE"; }
+# SECLEVEL=0: sem isso o OpenSSL local nem OFERECE TLS 1.1 ("no protocols available"), e a
+# "recusa" seria do cliente. Exige o alerta do SERVIDOR (protocol version).
+tls_refused() { echo | timeout 6 openssl s_client -connect "$FINAL_HOST:443" -servername "$FINAL_HOST" -CAfile "$CA" "$1" -cipher "DEFAULT@SECLEVEL=0" 2>&1 | grep -q "alert protocol version"; }
 if tls_refused -tls1_1 && tls_ok -tls1_2 && tls_ok -tls1_3; then
   emit 11t "TLS e versões" final bloqueado bloqueado "TLS 1.2 e 1.3 aceitos; 1.1 recusado" "tls1_1=recusado tls1_2=ok tls1_3=ok"
 else

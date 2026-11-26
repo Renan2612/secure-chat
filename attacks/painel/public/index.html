@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel de ataques</title>
+  <link rel="stylesheet" href="/painel.css">
+  <script type="module" src="/painel.js"></script>
+</head>
+<body>
+  <header class="topo">
+    <div class="marca">
+      <strong>Painel de ataques</strong>
+      <span class="sub">Original × Secure Chat</span>
+    </div>
+    <div class="estado" id="estado" aria-live="polite">
+      <span class="pilula" id="st-original">Original</span>
+      <span class="pilula" id="st-final">Secure Chat</span>
+      <span class="pilula" id="st-captura">Captura</span>
+    </div>
+    <div class="modo" role="group" aria-label="Modo">
+      <button type="button" id="modo-vivo" class="ativo" aria-pressed="true">Ao vivo</button>
+      <button type="button" id="modo-gravado" aria-pressed="false">Gravação</button>
+    </div>
+    <div class="acoes">
+      <button type="button" id="bt-preparar">Preparar</button>
+      <button type="button" id="bt-todos">Rodar todos</button>
+      <button type="button" id="bt-zerar" class="discreto">Zerar limite</button>
+      <button type="button" id="bt-encerrar" class="discreto">Encerrar</button>
+    </div>
+  </header>
+
+  <div class="corpo">
+    <nav class="lista" aria-label="Ataques">
+      <ol id="lista"></ol>
+      <button type="button" id="bt-resumo" class="item-resumo">Resumo (matriz)</button>
+      <p class="dica">← → troca de ataque · Enter executa</p>
+    </nav>
+
+    <main id="principal">
+      <section id="tela-ataque">
+        <div class="cabeca">
+          <div>
+            <p class="num" id="a-num"></p>
+            <h1 id="a-titulo"></h1>
+            <p class="tenta" id="a-tenta"></p>
+          </div>
+          <button type="button" id="bt-executar" class="executar">Executar ataque</button>
+        </div>
+        <aside class="fala"><span>Fale:</span> <span id="a-fala"></span></aside>
+        <p class="faixa-gravado" id="faixa-gravado" hidden></p>
+        <div class="colunas">
+          <section class="coluna original" aria-labelledby="h-orig">
+            <h2 id="h-orig">Original <small>(projeto de partida)</small></h2>
+            <div class="passos" id="passos-original"></div>
+            <div class="veredito" id="ver-original" hidden></div>
+          </section>
+          <section class="coluna final" aria-labelledby="h-final">
+            <h2 id="h-final">Secure Chat <small>(nosso projeto)</small></h2>
+            <div class="passos" id="passos-final"></div>
+            <div class="veredito" id="ver-final" hidden></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="tela-resumo" hidden>
+        <h1>Matriz "antes e depois"</h1>
+        <table class="matriz">
+          <thead><tr><th>#</th><th>Ataque</th><th>Original</th><th>Secure Chat</th></tr></thead>
+          <tbody id="matriz"></tbody>
+        </table>
+        <p class="placar" id="placar"></p>
+      </section>
+    </main>
+  </div>
+
+  <section class="console" aria-label="Registro">
+    <div class="console-topo"><strong>Registro</strong> <button type="button" id="bt-limpar-log" class="discreto mini">limpar</button></div>
+    <pre id="log"></pre>
+  </section>
+</body>
+</html>

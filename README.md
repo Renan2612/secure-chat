@@ -56,8 +56,10 @@ secure-chat/
 │   ├── verify-e2ee.sh            # provas das Etapas 4b-1, 4b-2 e 5 (E2EE, rotação, efêmeras, nome, logs)
 │   ├── verify-frontend.sh        # provas do frontend (build, dist, src, dependências, CSP)
 │   ├── verify-hardening.sh       # Etapa 6 — endurecimento dos contêineres e portas
+│   ├── painel-ataques.sh         # painel de ataques ao vivo (apresentação)
 │   └── compare/                  # Etapa 6 — stack do original e matriz de ataques
 ├── attacks/                       # Etapa 6 — cliente de ataque (socket.io-client, ws)
+│   └── painel/                    # painel de ataques ao vivo, em 127.0.0.1:9000
 ├── deploy/                        # Etapa 6 — modelos: firewall, WireGuard, checklist (NÃO aplicados)
 ├── docker-compose.prod.yml        # Etapa 6 — perfil de produção (override)
 ├── shared/e2ee/                   # núcleo E2EE isomórfico (Node, ws-client e navegador)
@@ -202,6 +204,10 @@ scripts/verify-hardening.sh           # endurecimento dos contêineres e portas
 scripts/compare/attack-matrix.sh      # matriz "antes e depois" (sobe e derruba o original)
 ```
 
+Para **apresentar** os ataques um por vez, ao vivo e lado a lado, use o
+painel: `scripts/painel-ataques.sh` e abra `http://localhost:9000`
+([`docs/10-painel-ataques.md`](docs/10-painel-ataques.md)).
+
 A `attack-matrix.sh` só mira `127.0.0.1`/`localhost`; grava
 `evidencias/etapa6/matriz.{md,json}` (não versionadas) e sai com 1 se
 qualquer defesa da versão final falhar.
@@ -219,6 +225,7 @@ conforme o modelo de ameaças e o roteiro de etapas da disciplina.
 - [Criptografia ponta a ponta (Etapas 4b-1, 4b-2 e 5)](docs/05-e2ee.md)
 - [Implantação e endurecimento (Etapa 6)](docs/08-implantacao.md)
 - [Validação comparativa — matriz "antes e depois" (Etapa 6)](docs/09-validacao-comparativa.md)
+- [Painel de ataques ao vivo (apresentação)](docs/10-painel-ataques.md)
 - [Frontend com E2EE (Etapa 5)](docs/07-frontend.md)
 - [Privacidade (Etapa 5)](docs/06-privacidade.md) — **o schema mudou de novo** (envelope v2, nome cifrado): recrie o banco. Só o volume do banco, mantendo a CA local: `docker compose --env-file backend/.env down && docker volume rm secure-chat_db_data`; ou tudo (`down -v`, que também apaga a CA: depois `scripts/export-ca.sh` e importe de novo)
 - [Autenticação e autorização (Etapa 2)](docs/02-autenticacao-autorizacao.md)
